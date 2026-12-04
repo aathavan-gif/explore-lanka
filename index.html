@@ -1,0 +1,124 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Explore Lanka</title>
+<style>
+:root{--bg:#f2f7f8;--card:#fff;--ink:#17324d;--mut:#667d88;--line:#dbe7ea;--navy:#093b4b;--teal:#087e8b;--gold:#f5b700;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d1b22;--card:#15272f;--ink:#e6f1f3;--mut:#93aab3;--line:#26414b;--navy:#e6f1f3}}
+*{box-sizing:inherit}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,'Noto Sans Tamil','Noto Sans Sinhala',sans-serif}
+header{background:linear-gradient(130deg,#062f45,#087e8b);color:#fff;padding:18px 14px 20px;border-radius:0 0 22px 22px}
+.w{max-width:700px;margin:auto;padding:12px}header .w{padding:0}
+h1{font-size:24px;margin:2px 0}h2{font-size:17px;margin:0 0 8px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tabs{display:flex;gap:6px;margin:10px 0;overflow-x:auto}
+.tab,.btn,.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 14px;border-radius:99px;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}
+.tab.on,.chip.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+.btn{background:var(--gold);color:#25343b;border:0;border-radius:12px}.btn.s{background:#e5f3f4;color:#075c66}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;margin:4px 0}
+.pill{display:inline-block;background:#e5f3f4;color:#075c66;border-radius:99px;padding:2px 9px;font-size:12px}
+.mut{color:var(--mut);font-size:13px}.hid{display:none!important}
+.lang button{background:#ffffff26;color:#fff;border:0;border-radius:8px;padding:5px 9px;font-weight:700}.lang .on{background:#f5b700;color:#222}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stats div{background:var(--bg);border-radius:12px;padding:10px;text-align:center}.stats b{display:block;font-size:22px;color:var(--teal)}
+a.btn{display:inline-block;text-decoration:none;font-size:13px;padding:8px 11px}
+.star{font-size:22px;cursor:pointer;color:#c9a100}
+</style></head><body>
+<header><div class="w"><div class="row" style="justify-content:space-between"><b style="color:#ffdc66;letter-spacing:2px;font-size:12px">EXPLORE LANKA 🇱🇰</b><span class="lang" id="lang"></span></div><h1 id="t_title"></h1><div class="mut" style="color:#d8f0f0" id="t_sub"></div></div></header>
+<main class="w">
+<div class="tabs"><button class="tab on" id="tabC" onclick="tab('c')"></button><button class="tab" id="tabA" onclick="tab('a')"></button></div>
+<section id="vc">
+<div class="card"><input id="q" oninput="render()"><div class="row" id="cats" style="margin-top:6px"></div></div>
+<div class="card" id="mapCard"><svg id="map" viewBox="0 0 250 430" style="width:100%;max-height:340px"></svg><p class="mut" style="margin:0">🟡 Tap a pin · GPS positions are approximate</p></div><div id="list"></div><div id="detail" class="card hid"></div>
+</section>
+<section id="va" class="hid">
+<div class="card" id="gate"></div>
+<div id="admin" class="hid">
+<div class="card"><h2 id="t_dash"></h2><div class="stats"><div><b id="s1">0</b><span class="mut" id="l1"></span></div><div><b id="s2">0</b><span class="mut" id="l2"></span></div><div><b id="s3">0</b><span class="mut" id="l3"></span></div></div></div>
+<div class="card"><h2 id="t_add"></h2><input id="n" placeholder="Name"><input id="ar" placeholder="Area"><select id="ct"></select><input id="lt" placeholder="Latitude (optional)"><input id="lg" placeholder="Longitude (optional)"><textarea id="ds" rows="3" placeholder="Description"></textarea><textarea id="fd" rows="2" placeholder="Nearby traditional foods"></textarea><button class="btn" style="width:100%;margin-top:6px" onclick="addPlace()" id="b_add"></button><p class="mut" id="addMsg"></p></div>
+</div></section>
+<p class="mut" id="foot" style="text-align:center"></p>
+</main>
+<script>
+const CATS=['Heritage','Temple / religious','Beach','Nature'];
+const RAW=[["Jaffna Fort","Jaffna Town",0],["Jaffna Public Library","Jaffna Town",0],["Nallur Kandaswamy Kovil","Jaffna Town",1],["Jaffna Archaeological Museum","Jaffna Town",0],["Jaffna Clock Tower","Jaffna Town",0],["King Sankiliyan’s Abode","Jaffna Town",0],["Jamuna Eari / Jamuna Tank","Jaffna Town",3],["Naga Vihara","Jaffna Town",1],["St. Mary’s Cathedral","Jaffna Town",1],["Jaffna Grand Mosque","Jaffna Town",1],["Old Park","Jaffna Town",0],["Six Pillars Choultry","Jaffna Town",0],["Manthiri Manai","Jaffna Town",0],["Sankilian Thoppu","Jaffna Town",0],["Casuarina Beach","Peninsula",2],["Keerimalai Springs","Peninsula",3],["Nilavarai Natural Well","Peninsula",3],["Akkarai Beach","Peninsula",2],["Kovalam Lighthouse","Peninsula",3],["Point Pedro Lighthouse","Peninsula",3],["Sri Lanka’s Northernmost Point","Peninsula",3],["Manalkadu Beach","Peninsula",2],["Charty Beach","Peninsula",2],["Kankesanthurai Beach","Peninsula",2],["Valvettiturai Coast","Peninsula",3],["Oorani Springs","Peninsula",3],["Kandarodai / Kadurugoda Archaeological Site","Peninsula",0],["Vallipuram Aazhvaar Kovil","Peninsula",1],["Manalkadu Dutch Fort","Peninsula",0],["Nagapooshani Amman Temple","Islands",1],["Nagadeepa Purana Vihara","Islands",1],["Delft Wild Horses","Islands",3],["Delft Baobab Tree","Islands",3],["Delft Dutch Hospital","Islands",0],["Delft Fort Ruins","Islands",0],["Pigeon Cage / Cave","Islands",3],["Fort Hammenhiel","Islands",0],["Analaitivu Island","Islands",3],["Eluvaitivu Island","Islands",3],["Kachchativu St. Antony’s Church","Islands",1],["Maviddapuram Kanthaswamy Kovil","Jaffna District",1],["Naguleswaram Temple","Jaffna District",1],["Dambakolapatuna","Jaffna District",3],["Kandarodai Dagobas","Jaffna District",0],["Karainagar Sivan Temple","Jaffna District",1],["Ponnalai Varatharaja Perumal Kovil","Jaffna District",1],["Sri Selvasannathy Murugan Kovil","Jaffna District",1],["Vallipuram Temple","Jaffna District",1],["Manthar Murugan Anjaneyar Temple","Jaffna District",1],["St. James Church","Jaffna District",1],["St. John’s Church, Allaipiddy","Jaffna District",1]];
+const JC={"Jaffna Fort":[9.6615,80.0255],"Nallur Kandaswamy Kovil":[9.6742,80.0297],"Jaffna Public Library":[9.6595,80.0122],"Keerimalai Springs":[9.8118,80.0001],"Sri Lanka’s Northernmost Point":[9.8160,80.2330],"Nagadeepa Purana Vihara":[9.6055,79.7679],"Nagapooshani Amman Temple":[9.6000,79.7800],"Delft Wild Horses":[9.5300,79.6900]};
+const MORE=[["Galle Face Green","Colombo",3,6.9271,79.8454,"Isso wade, kottu, street snacks"],["Gangaramaya Temple","Colombo",1,6.9166,79.8564,""],["Colombo National Museum","Colombo",0,6.9100,79.8610,""],["Lotus Tower","Colombo",3,6.9272,79.8584,""],["Mount Lavinia Beach","Colombo",2,6.8300,79.8630,"Fresh seafood"],["Negombo Beach","Negombo",2,7.2090,79.8370,"Seafood, crab curry"],["Temple of the Tooth","Kandy",1,7.2936,80.6413,"Rice & curry, kiribath"],["Kandy Lake","Kandy",3,7.2931,80.6395,""],["Peradeniya Botanical Gardens","Kandy",3,7.2693,80.5955,""],["Galle Fort","Galle",0,6.0268,80.2170,"Hoppers, seafood, cafés"],["Galle Lighthouse","Galle",0,6.0273,80.2145,""],["Unawatuna Beach","Galle",2,6.0100,80.2490,"Seafood, fresh fruit juice"],["Hikkaduwa Beach","Hikkaduwa",2,6.1400,80.1000,""],["Bentota Beach","Bentota",2,6.4260,79.9950,""],["Mirissa Beach","Mirissa",2,5.9483,80.4716,"Seafood, fish curry"],["Sigiriya Rock","Sigiriya",0,7.9570,80.7603,""],["Dambulla Cave Temple","Dambulla",1,7.8567,80.6489,""],["Sri Maha Bodhi","Anuradhapura",1,8.3450,80.3960,""],["Polonnaruwa Ancient City","Polonnaruwa",0,7.9403,81.0188,""],["Gregory Lake","Nuwara Eliya",3,6.9686,80.7690,"Tea, strawberries"],["Horton Plains / World’s End","Horton Plains",3,6.8020,80.8010,""],["Nine Arch Bridge","Ella",0,6.8785,81.0605,"Rice & curry, kottu"],["Little Adam’s Peak","Ella",3,6.8667,81.0467,""],["Adam’s Peak (Sri Pada)","Dalhousie",1,6.8096,80.4994,""],["Yala National Park","Yala",3,6.3720,81.5060,""],["Wilpattu National Park","Wilpattu",3,8.4500,80.0000,""],["Sinharaja Rain Forest","Sinharaja",3,6.4000,80.4000,""],["Arugam Bay","Arugam Bay",2,6.8400,81.8350,"Seafood, kottu"],["Pasikudah Beach","Pasikudah",2,7.9230,81.5620,""],["Koneswaram Temple","Trincomalee",1,8.5810,81.2440,""],["Nilaveli Beach","Trincomalee",2,8.7000,81.1950,"Seafood"]];
+const SEED=RAW.map((r,i)=>{const c=JC[r[0]]||[];return{id:'s'+i,name:r[0],area:r[1],cat:CATS[r[2]],desc:'',food:'',lat:c[0],lng:c[1]}}).concat(MORE.map((r,i)=>({id:'m'+i,name:r[0],area:r[1],cat:CATS[r[2]],desc:'',food:r[5],lat:r[3],lng:r[4]})));
+const OUT=[[80.23,9.82],[80.81,9.27],[81.23,8.57],[81.70,7.71],[81.84,6.84],[81.35,6.20],[81.12,6.12],[80.59,5.92],[80.22,6.03],[79.85,6.93],[79.84,7.20],[79.82,8.03],[79.85,8.98],[79.93,9.78]];
+const PX=(lng,lat)=>[((lng-79.5)/2.5*250).toFixed(1),((10-lat)/4.3*430).toFixed(1)];
+function drawMap(arr){
+ const pts=OUT.map(o=>PX(o[0],o[1]).join(',')).join(' ');
+ const pins=arr.filter(p=>p.lat&&p.lng&&!isNaN(+p.lat)).map(p=>{const[x,y]=PX(+p.lng,+p.lat);return `<circle cx="${x}" cy="${y}" r="4.5" fill="#f5b700" stroke="#093b4b" stroke-width="1.2" style="cursor:pointer" onclick="show('${esc(p.id)}')"><title>${esc(p.name)}</title></circle>`}).join('');
+ $('map').innerHTML=`<polygon points="${pts}" fill="#cfe8e6" stroke="#087e8b" stroke-width="1.5"/>${pins}`;
+}
+const T={
+en:{title:'Discover Sri Lanka',sub:'Tourist places, travel options, food & reviews',cust:'🌴 Explore',adm:'⚙️ Admin',search:'Search places…',all:'All',back:'← Back',map:'🗺️ Open map',travel:'🚗 Travel options',food:'🍛 Nearby restaurants & traditional foods',rest:'Find restaurants nearby',rev:'⭐ Reviews',write:'Write a review…',post:'Submit review',norev:'No reviews yet. Be the first!',login:'Admin access is limited to the app owner. Open this page while signed in to the owner account.',dash:'📊 Dashboard',d1:'places',d2:'reviews',d3:'visitors',add:'➕ Add tourist place',save:'Save place',saved:'Saved ✔',verify:'Details such as hours and entry fees are unverified. Please check before you travel.',cloud:'☁️ Cloud data on',local:'📴 Offline mode (data not shared)',modes:['Bus','Train','Car','Bike','Three wheeler'],notown:'🔒 Not the owner'},
+ta:{title:'இலங்கையை கண்டறியுங்கள்',sub:'சுற்றுலா இடங்கள், பயண வழிகள், உணவு & மதிப்புரைகள்',cust:'🌴 ஆராயுங்கள்',adm:'⚙️ நிர்வாகி',search:'இடங்களைத் தேடுங்கள்…',all:'அனைத்தும்',back:'← பின்',map:'🗺️ வரைபடம்',travel:'🚗 பயண வழிகள்',food:'🍛 அருகிலுள்ள உணவகங்கள் & பாரம்பரிய உணவு',rest:'அருகிலுள்ள உணவகங்கள்',rev:'⭐ மதிப்புரைகள்',write:'மதிப்புரை எழுதுங்கள்…',post:'சமர்ப்பிக்க',norev:'இன்னும் மதிப்புரை இல்லை. முதலில் நீங்கள் எழுதுங்கள்!',login:'நிர்வாகி அணுகல் app உரிமையாளருக்கு மட்டும். உரிமையாளர் கணக்கில் உள்நுழைந்து திறக்கவும்.',dash:'📊 டாஷ்போர்டு',d1:'இடங்கள்',d2:'மதிப்புரைகள்',d3:'பார்வையாளர்கள்',add:'➕ புதிய இடம் சேர்க்க',save:'சேமி',saved:'சேமிக்கப்பட்டது ✔',verify:'நேரம், கட்டணம் போன்ற விவரங்கள் உறுதி செய்யப்படவில்லை. பயணத்திற்கு முன் சரிபார்க்கவும்.',cloud:'☁️ Cloud data இயக்கத்தில்',local:'📴 Offline (data பகிரப்படாது)',modes:['பஸ்','ரயில்','கார்','பைக்','முச்சக்கர வண்டி'],notown:'🔒 உரிமையாளர் அல்ல'},
+si:{title:'ශ්‍රී ලංකාව සොයන්න',sub:'සංචාරක ස්ථාන, ගමන් විකල්ප, ආහාර සහ සමාලෝචන',cust:'🌴 ගවේෂණය',adm:'⚙️ පරිපාලක',search:'ස්ථාන සොයන්න…',all:'සියල්ල',back:'← ආපසු',map:'🗺️ සිතියම',travel:'🚗 ගමන් විකල්ප',food:'🍛 ආසන්න අවන්හල් සහ සාම්ප්‍රදායික ආහාර',rest:'ආසන්න අවන්හල් සොයන්න',rev:'⭐ සමාලෝචන',write:'සමාලෝචනයක් ලියන්න…',post:'යවන්න',norev:'තවම සමාලෝචන නැත.',login:'පරිපාලක ප්‍රවේශය app හිමිකරුට පමණි.',dash:'📊 උපකරණ පුවරුව',d1:'ස්ථාන',d2:'සමාලෝචන',d3:'අමුත්තන්',add:'➕ ස්ථානයක් එක් කරන්න',save:'සුරකින්න',saved:'සුරකින ලදී ✔',verify:'වේලාවන් සහ ගාස්තු තහවුරු කර නැත. ගමනට පෙර පරීක්ෂා කරන්න.',cloud:'☁️ Cloud දත්ත සක්‍රියයි',local:'📴 Offline',modes:['බස්','දුම්රිය','කාර්','බයික්','ත්‍රීරෝද රථය'],notown:'🔒 හිමිකරු නොවේ'}};
+const MODE_G=['transit','transit','driving','bicycling','driving'],MODE_I=['🚌','🚆','🚗','🏍️','🛺'];
+let L=localStorage.getItem('lang')||'en',places=SEED.slice(),reviews=[],cat='',cur=null,db=null,isOwner=false,visitors=0,rating=5;
+try{L=localStorage.getItem('lang')||'en'}catch(e){}
+const $=id=>document.getElementById(id),t=k=>T[L][k];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const gm=(q,m)=>'https://www.google.com/maps/'+(m?'dir/?api=1&travelmode='+m+'&destination=':'search/?api=1&query=')+encodeURIComponent(q);
+function ui(){
+ $('t_title').textContent=t('title');$('t_sub').textContent=t('sub');$('tabC').textContent=t('cust');$('tabA').textContent=t('adm');$('q').placeholder=t('search');
+ $('lang').innerHTML=[['en','EN'],['ta','த'],['si','සිං']].map(x=>`<button class="${L==x[0]?'on':''}" onclick="setL('${x[0]}')">${x[1]}</button>`).join(' ');
+ $('cats').innerHTML=['',...CATS].map(c=>`<button class="chip ${cat==c?'on':''}" onclick="cat='${c}';render()">${c||t('all')}</button>`).join('');
+ $('t_dash').textContent=t('dash');$('l1').textContent=t('d1');$('l2').textContent=t('d2');$('l3').textContent=t('d3');$('t_add').textContent=t('add');$('b_add').textContent=t('save');
+ $('ct').innerHTML=CATS.map(c=>`<option>${c}</option>`).join('');
+ $('gate').innerHTML=isOwner?'':`<h2>🔐</h2><p>${t('login')}</p>`;
+ $('foot').textContent=db?t('cloud'):t('local');
+}
+function setL(l){L=l;try{localStorage.setItem('lang',l)}catch(e){}ui();render();if(cur)show(cur)}
+function tab(x){$('vc').classList.toggle('hid',x!='c');$('va').classList.toggle('hid',x!='a');$('tabC').classList.toggle('on',x=='c');$('tabA').classList.toggle('on',x=='a');if(x=='a')stats()}
+function stats(){$('admin').classList.toggle('hid',!isOwner);$('s1').textContent=places.length;$('s2').textContent=reviews.length;$('s3').textContent=visitors}
+function avg(id){const r=reviews.filter(x=>x.pid==id);return r.length?(r.reduce((a,b)=>a+b.stars,0)/r.length).toFixed(1)+' ⭐ ('+r.length+')':''}
+function render(){
+ $('detail').classList.add('hid');$('list').classList.remove('hid');$('mapCard').classList.remove('hid');cur=null;
+ const s=$('q').value.toLowerCase();drawMap(places.filter(p=>(!cat||p.cat==cat)&&(p.name+p.area).toLowerCase().includes(s)));
+ $('list').innerHTML=places.filter(p=>(!cat||p.cat==cat)&&(p.name+p.area).toLowerCase().includes(s)).map(p=>`<div class="card" onclick="show('${esc(p.id)}')" style="cursor:pointer"><b>${esc(p.name)}</b><div class="mut">${esc(p.area)} · <span class="pill">${esc(p.cat)}</span> ${avg(p.id)}</div></div>`).join('');
+}
+function show(id){
+ const p=places.find(x=>x.id==id);if(!p)return;cur=id;const q=p.lat&&p.lng?p.lat+','+p.lng:p.name+', Sri Lanka';
+ const rv=reviews.filter(x=>x.pid==id);
+ $('list').classList.add('hid');$('mapCard').classList.add('hid');const d=$('detail');d.classList.remove('hid');
+ d.innerHTML=`<button class="btn s" onclick="render()">${t('back')}</button><h2 style="margin-top:10px">${esc(p.name)}</h2><div class="mut">${esc(p.area)} · <span class="pill">${esc(p.cat)}</span></div>${p.desc?`<p>${esc(p.desc)}</p>`:''}
+ <p><a class="btn" target="_blank" rel="noopener" href="${gm(q)}">${t('map')}</a></p>
+ <h2>${t('travel')}</h2><div class="row">${t('modes').map((m,i)=>`<a class="btn s" target="_blank" rel="noopener" href="${gm(q,MODE_G[i])}">${MODE_I[i]} ${esc(m)}</a>`).join('')}</div>
+ <h2 style="margin-top:14px">${t('food')}</h2>${p.food?`<p>${esc(p.food)}</p>`:''}<a class="btn s" target="_blank" rel="noopener" href="${gm('restaurants near '+q)}">🍽️ ${t('rest')}</a>
+ <h2 style="margin-top:14px">${t('rev')} ${avg(id)}</h2>
+ ${rv.length?rv.map(r=>`<p><b>${'★'.repeat(r.stars)}</b> ${esc(r.text)}</p>`).join(''):`<p class="mut">${t('norev')}</p>`}
+ <div id="stars">${[1,2,3,4,5].map(n=>`<span class="star" onclick="rating=${n};drawStars()">${n<=rating?'★':'☆'}</span>`).join('')}</div>
+ <textarea id="rt" rows="2" placeholder="${t('write')}"></textarea><button class="btn" onclick="postRev()">${t('post')}</button>
+ <p class="mut">${t('verify')}</p>`;
+ scrollTo(0,0);
+}
+function drawStars(){$('stars').innerHTML=[1,2,3,4,5].map(n=>`<span class="star" onclick="rating=${n};drawStars()">${n<=rating?'★':'☆'}</span>`).join('')}
+async function postRev(){
+ const text=$('rt').value.trim();if(!text)return;
+ const r={pid:cur,stars:rating,text:text.slice(0,400),at:Date.now()};
+ try{if(db)await db.collection('reviews').doc('r'+r.at+Math.random().toString(36).slice(2,6)).set(r);else{reviews.push(r)}}catch(e){reviews.push(r)}
+ show(cur);
+}
+async function addPlace(){
+ const n=$('n').value.trim();if(!n)return;
+ const p={name:n,area:$('ar').value.trim(),cat:$('ct').value,desc:$('ds').value.trim(),food:$('fd').value.trim(),lat:$('lt').value,lng:$('lg').value};
+ try{if(db)await db.collection('places').doc('p'+Date.now()).set(p);else places.push({...p,id:'p'+Date.now()});$('addMsg').textContent=t('saved');['n','ar','ds','fd','lt','lg'].forEach(i=>$(i).value='');render();stats()}catch(e){$('addMsg').textContent=String(e.message||e)}
+}
+ui();render();
+(async()=>{
+ try{
+  const u=await claude.use('user');isOwner=u?(await u.isOwner()):false;
+  db=await claude.use('db');
+  if(u&&db){
+   const me=await u.id();
+   try{const v=db.collection('visits').doc(me);let c=0;try{c=(await v.get()).data().n||0}catch(e){}await v.set({n:c+1})}catch(e){}
+   db.collection('places').onSnapshot(s=>{const x=[];s.docs.forEach(d=>x.push({...d.data(),id:d.id}));places=SEED.concat(x);render()});
+   db.collection('reviews').onSnapshot(s=>{reviews=[];s.docs.forEach(d=>reviews.push(d.data()));if(cur)show(cur);else render();stats()});
+   if(isOwner)db.collection('visits').onSnapshot(s=>{visitors=s.size;stats()});
+  }
+ }catch(e){}
+ ui();stats();
+})();
+</script></body></html>
